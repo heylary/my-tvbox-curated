@@ -1,0 +1,38 @@
+name: Update Curated TVBox Config
+
+on:
+  schedule:
+    # 每天北京时间 04:00 自动运行（UTC 20:00），拉取最新 4K 站源并并发测活剔除失效直播源
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run curated aggregator & live stream health check
+        run: |
+          python3 scripts/build_curated.py --out-dir dist --live-ref "./live.txt"
+
+      - name: Commit and push updated dist/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dist/tv.json dist/live.txt dist/STATUS.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: auto-update curated TVBox sources and live streams"
+            git push
+          fi
