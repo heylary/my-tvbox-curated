@@ -15,9 +15,7 @@
 | :---: | :---: |
 | ![影视 TV 精选 12 站](docs/images/05-fongmi-curated-sites.png) | ![影视 TV 4K 首页](docs/images/06-fongmi-4k-home.png) |
 
-| 已绑定云端每日自动测活源（无需电脑参与） | 开源电视浏览器 TV Bro（现代 Gecko 内核，遥控器搜网页） |
-| :---: | :---: |
-| ![影视 TV 云端源配置](docs/images/04-fongmi-cloud-settings.png) | ![TV Bro 浏览器](docs/images/03-tvbro-browser.png) |
+![已绑定云端每日自动测活源（无需电脑参与）](docs/images/04-fongmi-cloud-settings.png)
 
 ### 整体方案流程
 
@@ -26,7 +24,7 @@ flowchart LR
     A["1. 开启电视 ADB 调试"] --> B["2. 全量备份 + 安全停用广告/遥测"]
     B --> C["3. 关闭开机广告 + 动画 0.5x 提速"]
     C --> D["4. 安装 CleanYourTV 极简桌面"]
-    D --> E["5. 安装影视 TV + TV Bro 浏览器"]
+    D --> E["5. 安装纯净开源「影视 TV」"]
     E --> F["6. 绑定 GitHub Actions 云端 4K 自动源"]
     F --> G["7. 关闭 ADB 调试并重启验封端口"]
 ```
@@ -166,20 +164,19 @@ flowchart LR
 
 ---
 
-### 第四步：安装「影视 TV」+「TV Bro 浏览器」并搭建个人云端自动 4K 源
+### 第四步：安装「影视 TV」并搭建个人云端自动 4K 源
 
 > [!NOTE]
-> 小米国内固件把 `Chrome / UC / 夸克浏览器 / 旧版 TVBox(com.github.tvbox.osc)` 列入了安装黑名单，但 **FongMi 影视（`com.fongmi.android.tv`）** 和 **TV Bro（`com.phlox.tvwebbrowser.gecko`）** 均不在黑名单内。安装前用 `getprop ro.product.cpu.abi` 确认电视是 32 位 `armeabi-v7a` 还是 64 位 `arm64-v8a`。
+> 小米国内固件把旧版 `TVBox (com.github.tvbox.osc)` 列入了安装黑名单，但开源纯净版 **FongMi 影视（`com.fongmi.android.tv`）** 不在黑名单内。安装前用 `getprop ro.product.cpu.abi` 确认电视是 32 位 `armeabi-v7a` 还是 64 位 `arm64-v8a`。
 
-1. **安装影视 TV 与 TV Bro**：
-   - [FongMi/Release](https://github.com/FongMi/Release/releases)：下载对应架构的 `leanback-*.apk`，安装后执行权限授予：
+1. **安装影视 TV（FongMi）**：
+   - 前往 [FongMi/Release](https://github.com/FongMi/Release/releases) 下载对应架构的 `leanback-*.apk`，推送安装并授予存储权限（保证网盘登录状态持久化）：
      ```powershell
      adb connect <电视IP>:5555
-     adb -s <电视IP>:555 install -r leanback-armeabi_v7a.apk
+     adb -s <电视IP>:5555 install -r leanback-armeabi_v7a.apk
      adb -s <电视IP>:5555 shell pm grant com.fongmi.android.tv android.permission.READ_EXTERNAL_STORAGE
      adb -s <电视IP>:5555 shell pm grant com.fongmi.android.tv android.permission.WRITE_EXTERNAL_STORAGE
      ```
-   - [truefedex/tv-bro](https://github.com/truefedex/tv-bro/releases)：下载对应架构的 `geckoIncluded` 版（自带现代 Gecko 引擎，兼容 Android 9 老系统），安装后将默认搜索引擎切换为 **必应（Bing）** 或 **百度**，接无线键鼠即可像电脑一样上网搜索。
 2. **Fork 搭建专属云端每日自动测活源**：
    - 点击本仓库右上角 **Fork** → 打开自己仓库的 **Actions** 启用 **`Update Curated TVBox Config`**；
    - GitHub 云端每天北京时间 **04:00** 自动运行 [`scripts/build_curated.py`](scripts/build_curated.py)，同步最新 4K 爬虫、保留 12 个精选站、并发测活央视/卫视直播并剔除死链，最新结果可随时查看 [`dist/STATUS.md`](dist/STATUS.md)；
